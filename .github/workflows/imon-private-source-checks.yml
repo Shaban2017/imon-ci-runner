@@ -1,0 +1,58 @@
+name: IMON private-source quality checks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: imon-private-source-checks
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Test IMON without exposing its source repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out this public runner repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check out private IMON source
+        uses: actions/checkout@v4
+        with:
+          repository: Shaban2017/IMON-Replit
+          ref: imon-demo-mode-no-login
+          token: ${{ secrets.IMON_READ_TOKEN }}
+          path: imon-src
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: imon-src/package-lock.json
+
+      - name: Install locked dependencies
+        working-directory: imon-src
+        run: npm ci
+
+      - name: Run automation tests
+        working-directory: imon-src
+        run: npm run test:automation
+
+      - name: TypeScript typecheck
+        working-directory: imon-src
+        run: npm run typecheck
+
+      - name: ESLint
+        working-directory: imon-src
+        run: npm run lint
+
+      - name: Production build
+        working-directory: imon-src
+        run: npm run build
