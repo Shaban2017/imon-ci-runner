@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Shaban2017/IMON-Replit
-          ref: feature/automation-demo-quality
+          ref: imon-demo-mode-no-login
           token: ${{ secrets.IMON_READ_TOKEN }}
           path: imon-src
           persist-credentials: false
